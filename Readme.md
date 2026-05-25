@@ -1,6 +1,6 @@
 # OMEGA — Public Sentiment Monitoring
 
-Real-time sentiment analysis across major stocks, rebuilt from a 2nd-year SWE project (CS261 Group 35).
+Track real-time sentiment across major stocks. News is pulled from Yahoo Finance RSS per ticker, scored with VADER NLP, and displayed alongside live price data and interactive charts.
 
 ![Home](frontend/src/assets/screenshot-home.png)
 ![Dashboard](frontend/src/assets/screenshot-dashboard.png)
@@ -9,27 +9,47 @@ Real-time sentiment analysis across major stocks, rebuilt from a 2nd-year SWE pr
 
 | Layer     | Tech |
 |-----------|------|
-| Backend   | Django 4.2 · Django REST Framework · VADER NLP · yfinance |
+| Backend   | Django 4.2 · Django REST Framework · simplejwt · gunicorn |
 | Frontend  | React 18 · Vite · MUI v5 · Recharts |
-| Sentiment | VADER (offline — no API key needed) |
-| News      | Yahoo Finance RSS (per-ticker) · yfinance fallback |
+| Sentiment | VADER (fully offline — no API key needed) |
+| Data      | Yahoo Finance RSS · yfinance |
+
+## Prerequisites
+
+- Python 3.10+
+- Node.js 18+
 
 ## Quick start
 
 ```bash
-# Backend
+# 1. Backend
 cd backend
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env          # already done for local dev
+cp .env.example .env             # copy local config (edit SECRET_KEY if you like)
 python manage.py migrate
 python manage.py runserver 8000
 
-# Frontend (new terminal)
+# 2. Frontend (new terminal)
 cd frontend
 npm install
-npm run dev                   # → http://localhost:5173
+npm run dev                      # → http://localhost:5173
 ```
+
+Open http://localhost:5173. The frontend proxies all `/api/*` requests to the Django server on port 8000.
+
+## Features
+
+- Live stock prices and 20-day sparklines for 12 major companies
+- News feed with per-article VADER sentiment scores
+- Interactive price history chart (1mo / 3mo / 6mo / 1y)
+- Company search
+- JWT authentication (register / login)
+
+## Tracked companies
+
+AAPL · GOOGL · MSFT · NVDA · TSLA · AMZN · META · NFLX · JPM · BRK-B · DIS · PYPL
 
 ## API endpoints
 
@@ -43,8 +63,19 @@ npm run dev                   # → http://localhost:5173
 | POST | `/api/auth/register/` | Create account |
 | POST | `/api/auth/login/` | JWT login |
 
+## Environment variables
+
+The backend reads config from `backend/.env`. Copy `.env.example` to get started — the defaults work for local development:
+
+| Variable | Description |
+|----------|-------------|
+| `DJANGO_SECRET_KEY` | Django secret key |
+| `DJANGO_DEBUG` | `True` for local dev, `False` in production |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated allowed hosts |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated allowed CORS origins |
+
 ## Deployment
 
-**Backend → Railway**: set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`.
+**Backend → Railway**: set the four env vars above and point Railway at the `backend/` directory. The `railway.toml` and `Procfile` are already configured.
 
-**Frontend → Vercel**: set `VITE_API_URL` to your Railway backend URL and update `src/api/client.js` baseURL.
+**Frontend → Vercel**: set `VITE_API_URL` to your backend URL. The `vercel.json` SPA rewrites are already in place.
