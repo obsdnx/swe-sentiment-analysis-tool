@@ -1,0 +1,13 @@
+Django==4.2.10
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+djangorestframework-simplejwt==5.3.1
+whitenoise==6.6.0
+python-dotenv==1.0.1
+yfinance>=0.2.50
+requests==2.31.0
+beautifulsoup4==4.12.3
+feedparser==6.0.11
+vaderSentiment==3.3.2
+lxml==5.1.0
+gunicorn==21.2.0
